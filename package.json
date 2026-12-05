@@ -1,0 +1,23 @@
+{
+  "name": "kate-studio",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "site",
+    "pipeline"
+  ],
+  "scripts": {
+    "samples": "npm run samples -w pipeline",
+    "pipeline": "npm run build -w pipeline",
+    "dev": "npm run dev -w site",
+    "build": "npm run build -w site",
+    "check": "npm run check -w site",
+    "test": "vitest run",
+    "e2e": "npm run e2e -w site"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  }
+}

@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GarmentCard from '../../components/GarmentCard.astro';
+import { flags } from '../../lib/flags';
+import { getGarments } from '../../lib/garments';
+
+const garments = flags.sampleRoom ? await getGarments() : [];
+---
+
+<BaseLayout title="Sample room" description="Interactive 3D garment samples. Rotate them and switch colourways.">
+  <section class="container section">
+    <p class="eyebrow">Sample room</p>
+    <h1>3D samples you can turn and recolour</h1>
+    <p class="prose muted">
+      Each garment here is a 3D sample built before any fabric is cut. Open one to rotate it, zoom in on the fabric and
+      switch between colourways.
+    </p>
+
+    {
+      garments.length === 0 ? (
+        <p class="empty">Samples coming soon.</p>
+      ) : (
+        <ul class="grid">
+          {garments.map((g) => (
+            <li>
+              <GarmentCard
+                slug={g.id}
+                title={g.data.title}
+                summary={g.data.summary}
+                model={g.data.model}
+                fibre={g.data.fabric.fibre}
+                variants={g.data.variants}
+                sample={g.data.sample}
+              />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--ts-space-6);
+    list-style: none;
+    padding: 0;
+    margin: var(--ts-space-8) 0 0;
+  }
+  .empty {
+    margin-top: var(--ts-space-8);
+    padding: var(--ts-space-8);
+    border: 1px dashed var(--ts-color-border-default);
+    border-radius: var(--ts-brand-radius);
+    text-align: center;
+    color: var(--ts-color-fg-muted);
+  }
+</style>

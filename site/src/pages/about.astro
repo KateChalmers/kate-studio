@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import { site } from '../lib/site';
+---
+
+<BaseLayout title="About" description={`About ${site.name}, product developer for sustainable womenswear.`}>
+  <section class="container section about">
+    <div class="prose">
+      <p class="eyebrow">About</p>
+      <h1>Hi, I'm Kate</h1>
+      <p class="lead">
+        I'm a product developer with years of experience taking apparel from first sketch to bulk production, working
+        closely with suppliers and factories.
+      </p>
+      <p>
+        I studied fashion design and have spent my career on the technical side: specs, tech packs, fit comments,
+        sampling and factory follow-up. Now I help small labels get the same industry-grade development without hiring
+        a full-time team.
+      </p>
+      <h2>Why 3D sampling</h2>
+      <p>
+        Sustainable labels care about waste, and sampling is one of the most wasteful parts of making clothes. With
+        CLO3D, a style can be checked for fit, proportion and colour before any fabric is cut. The first physical sample
+        then starts much closer to right.
+      </p>
+      <h2>Who I work with</h2>
+      <p>
+        Small womenswear labels working with natural and low-impact fibres: linen, hemp, Tencel and similar. Especially
+        brands that sell on pre-order or made-to-order, and designers launching a first collection.
+      </p>
+      <Button href="/contact/">Get in touch</Button>
+    </div>
+    <aside class="note" aria-label="Placeholder note">
+      <p>Placeholder copy. Kate's own words and photo go here before launch.</p>
+    </aside>
+  </section>
+</BaseLayout>
+
+<style>
+  .about {
+    display: grid;
+    gap: var(--ts-space-8);
+  }
+  @media (min-width: 52rem) {
+    .about {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .lead {
+    font-size: var(--ts-font-size-lg);
+  }
+  h2 {
+    margin-top: var(--ts-space-8);
+  }
+  .note {
+    padding: var(--ts-space-6);
+    border: 1px dashed var(--ts-color-border-default);
+    border-radius: var(--ts-brand-radius);
+    color: var(--ts-color-fg-muted);
+    font-size: var(--ts-font-size-sm);
+  }
+  .note p {
+    margin: 0;
+  }
+</style>

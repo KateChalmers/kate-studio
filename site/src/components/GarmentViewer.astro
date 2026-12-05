@@ -1,0 +1,116 @@
+---
+import VariantSwatch from './VariantSwatch.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  model: string;
+  variants: { name: string; label: string; swatch: string }[];
+  /** `hero` is taller, for the home page. */
+  size?: 'hero' | 'detail';
+  loading?: 'eager' | 'lazy';
+}
+
+const { id, title, model, variants, size = 'detail', loading = 'eager' } = Astro.props;
+const first = variants[0];
+const group = `colourway-${id}`;
+---
+
+<div class:list={['garment-viewer', `garment-viewer--${size}`]} data-garment-viewer data-loaded="false">
+  <model-viewer
+    src={model}
+    alt={`3D sample of the ${title}. Drag to rotate, pinch or scroll to zoom.`}
+    camera-controls
+    touch-action="pan-y"
+    tone-mapping="neutral"
+    environment-image="neutral"
+    exposure="0.85"
+    shadow-intensity="0.6"
+    camera-orbit="25deg 80deg auto"
+    interaction-prompt="none"
+    loading={loading}
+    variant-name={first.name}
+  >
+    <div class="status" slot="progress-bar" aria-hidden="true"></div>
+  </model-viewer>
+  <p class="error" role="alert" hidden>The 3D sample could not load. Please refresh, or try another browser.</p>
+  <fieldset class="swatches">
+    <legend>Colourway: <span data-current>{first.label}</span></legend>
+    <div class="row">
+      {variants.map((v, i) => <VariantSwatch group={group} name={v.name} label={v.label} swatch={v.swatch} checked={i === 0} />)}
+    </div>
+  </fieldset>
+</div>
+
+<script>
+  import '../lib/model-viewer-client';
+  import type { ModelViewerElement } from '@google/model-viewer';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-garment-viewer]')) {
+    const viewer = root.querySelector('model-viewer') as ModelViewerElement;
+    const current = root.querySelector('[data-current]');
+    const error = root.querySelector<HTMLElement>('.error');
+
+    viewer.addEventListener('load', () => {
+      root.dataset.loaded = 'true';
+    });
+    viewer.addEventListener('error', () => {
+      if (error) error.hidden = false;
+    });
+
+    root.addEventListener('change', (event) => {
+      const input = event.target as HTMLInputElement;
+      if (input.type !== 'radio') return;
+      viewer.variantName = input.value;
+      root.dataset.variant = input.value;
+      if (current) current.textContent = input.closest('label')?.title ?? input.value;
+    });
+  }
+</script>
+
+<style>
+  .garment-viewer {
+    display: grid;
+    gap: var(--ts-space-3);
+  }
+  model-viewer {
+    display: block;
+    width: 100%;
+    /* model-viewer sets a fixed 150px height on its host; let the aspect ratio decide. */
+    height: auto;
+    aspect-ratio: 4 / 5;
+    max-height: 72vh;
+    background-color: var(--ts-color-viewer-backdrop);
+    border-radius: var(--ts-brand-radius);
+    --poster-color: var(--ts-color-viewer-backdrop);
+    --progress-bar-color: var(--ts-color-action-primary-bg);
+  }
+  .garment-viewer--hero model-viewer {
+    aspect-ratio: 1 / 1;
+    max-height: 78vh;
+  }
+  .swatches {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  legend {
+    font-size: var(--ts-font-size-sm);
+    color: var(--ts-color-fg-muted);
+    margin-bottom: var(--ts-space-1);
+  }
+  [data-current] {
+    color: var(--ts-color-fg-default);
+    font-weight: 600;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ts-space-1);
+  }
+  .error {
+    color: var(--ts-color-fg-danger);
+    font-size: var(--ts-font-size-sm);
+    margin: 0;
+  }
+</style>

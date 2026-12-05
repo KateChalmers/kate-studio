@@ -1,0 +1,70 @@
+---
+import type { Service } from '../lib/site';
+
+interface Props {
+  service: Service;
+  compact?: boolean;
+}
+
+const { service, compact = false } = Astro.props;
+---
+
+<article class:list={['price-card', { featured: service.featured }]} aria-labelledby={`svc-${service.id}`}>
+  <p class="availability">{service.available}</p>
+  <h3 id={`svc-${service.id}`}>{service.name}</h3>
+  <p class="price"><span class="amount">{service.price}</span> <span class="note">{service.priceNote}</span></p>
+  <p class="summary">{service.summary}</p>
+  {
+    !compact && (
+      <ul>
+        {service.includes.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    )
+  }
+</article>
+
+<style>
+  .price-card {
+    display: flex;
+    flex-direction: column;
+    padding: var(--ts-space-6);
+    background: var(--ts-color-bg-default);
+    border: 1px solid var(--ts-color-border-default);
+    border-radius: var(--ts-brand-radius);
+    height: 100%;
+  }
+  .featured {
+    border-color: var(--ts-color-fg-default);
+  }
+  .availability {
+    font-size: var(--ts-font-size-xs);
+    color: var(--ts-color-fg-muted);
+    margin-bottom: var(--ts-space-2);
+  }
+  h3 {
+    margin-bottom: var(--ts-space-2);
+  }
+  .price {
+    margin-bottom: var(--ts-space-3);
+  }
+  .amount {
+    font-size: var(--ts-font-size-xl);
+    font-weight: var(--ts-font-weight-medium);
+    letter-spacing: var(--ts-letter-spacing-heading);
+  }
+  .note {
+    font-size: var(--ts-font-size-sm);
+    color: var(--ts-color-fg-muted);
+  }
+  .summary {
+    font-size: var(--ts-font-size-sm);
+  }
+  ul {
+    margin: auto 0 0;
+    padding-left: var(--ts-space-6);
+    font-size: var(--ts-font-size-sm);
+    color: var(--ts-color-fg-muted);
+  }
+</style>

@@ -1,0 +1,183 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import { site } from '../lib/site';
+---
+
+<BaseLayout title="Contact" description="Tell Kate about your styles and get a fixed quote.">
+  <section class="container section contact">
+    <div class="prose">
+      <p class="eyebrow">Contact</p>
+      <h1>Tell me about your styles</h1>
+      <p class="muted">
+        A few lines is enough: what you're making, roughly how many styles, and when you need them. You'll get a reply
+        within two working days.
+      </p>
+      <p class="muted">Prefer email? <a href={`mailto:${site.email}`}>{site.email}</a></p>
+    </div>
+
+    <form class="form" method="post" action="/api/contact" novalidate data-contact-form>
+      <div class="field">
+        <label for="name">Your name</label>
+        <input id="name" name="name" autocomplete="name" required maxlength="120" />
+        <p class="field-error" data-error-for="name"></p>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required maxlength="200" />
+        <p class="field-error" data-error-for="email"></p>
+      </div>
+      <div class="field">
+        <label for="label">Label name <span class="optional">(optional)</span></label>
+        <input id="label" name="label" autocomplete="organization" maxlength="120" />
+        <p class="field-error" data-error-for="label"></p>
+      </div>
+      <div class="field">
+        <label for="need">What do you need?</label>
+        <select id="need" name="need">
+          <option value="tech-pack">Tech packs</option>
+          <option value="3d-sample">3D samples</option>
+          <option value="bundle">Tech pack + 3D sample</option>
+          <option value="development">Full development</option>
+          <option value="other" selected>Not sure yet</option>
+        </select>
+        <p class="field-error" data-error-for="need"></p>
+      </div>
+      <div class="field">
+        <label for="message">About your styles</label>
+        <textarea id="message" name="message" rows="6" required minlength="10" maxlength="5000"></textarea>
+        <p class="field-error" data-error-for="message"></p>
+      </div>
+      <div class="honeypot" aria-hidden="true">
+        <label for="website">Leave this empty</label>
+        <input id="website" name="website" tabindex="-1" autocomplete="off" />
+      </div>
+      <Button type="submit" data-submit>Send enquiry</Button>
+      <p class="status" role="status" aria-live="polite" data-status></p>
+    </form>
+  </section>
+</BaseLayout>
+
+<script>
+  const MESSAGES = {
+    sent: 'Thanks, your enquiry is on its way. Kate will reply within two working days.',
+    invalid: 'Please check the highlighted fields.',
+    error: 'Sorry, that did not send. Please try again, or email instead.',
+  } as const;
+
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const status = form?.querySelector<HTMLElement>('[data-status]');
+  const submit = form?.querySelector<HTMLButtonElement>('[data-submit]');
+
+  const showStatus = (kind: keyof typeof MESSAGES | 'pending', text: string = kind === 'pending' ? 'Sending…' : MESSAGES[kind]) => {
+    if (!status) return;
+    status.textContent = text;
+    status.dataset.kind = kind;
+  };
+
+  // Result of a no-JavaScript post (the function redirects back with ?status=).
+  const fromRedirect = new URLSearchParams(location.search).get('status');
+  if (fromRedirect === 'sent' || fromRedirect === 'invalid' || fromRedirect === 'error') showStatus(fromRedirect);
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    form.querySelectorAll<HTMLElement>('[data-error-for]').forEach((el) => (el.textContent = ''));
+    form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+    if (submit) submit.disabled = true;
+    showStatus('pending');
+
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; errors?: Record<string, string> };
+      if (res.ok && body.ok) {
+        form.reset();
+        showStatus('sent');
+        return;
+      }
+      const errors = body.errors ?? {};
+      for (const [field, message] of Object.entries(errors)) {
+        const slot = form.querySelector<HTMLElement>(`[data-error-for="${field}"]`);
+        if (slot) slot.textContent = message;
+        form.querySelector(`[name="${field}"]`)?.setAttribute('aria-invalid', 'true');
+      }
+      showStatus(res.status === 400 ? 'invalid' : 'error', errors.form ?? undefined);
+    } catch {
+      showStatus('error');
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  });
+</script>
+
+<style>
+  .contact {
+    display: grid;
+    gap: var(--ts-space-8);
+  }
+  @media (min-width: 52rem) {
+    .contact {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      align-items: start;
+    }
+  }
+  .form {
+    display: grid;
+    gap: var(--ts-space-4);
+    padding: var(--ts-space-6);
+    background: var(--ts-color-bg-default);
+    border: 1px solid var(--ts-color-border-default);
+    border-radius: var(--ts-brand-radius);
+  }
+  .field {
+    display: grid;
+    gap: var(--ts-space-1);
+  }
+  label {
+    font-size: var(--ts-font-size-sm);
+    font-weight: 600;
+  }
+  .optional {
+    font-weight: 400;
+    color: var(--ts-color-fg-muted);
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    min-height: var(--ts-size-touch-target);
+    padding: var(--ts-space-2) var(--ts-space-3);
+    border: 1px solid var(--ts-color-border-strong);
+    border-radius: var(--ts-brand-radius);
+    background: var(--ts-color-bg-default);
+    color: var(--ts-color-fg-default);
+  }
+  [aria-invalid='true'] {
+    border-color: var(--ts-color-fg-danger);
+  }
+  .field-error {
+    margin: 0;
+    font-size: var(--ts-font-size-xs);
+    color: var(--ts-color-fg-danger);
+  }
+  .field-error:empty {
+    display: none;
+  }
+  .honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .status {
+    margin: 0;
+    font-size: var(--ts-font-size-sm);
+  }
+  .status[data-kind='sent'] {
+    color: var(--ts-color-status-success-icon);
+  }
+  .status[data-kind='invalid'],
+  .status[data-kind='error'] {
+    color: var(--ts-color-fg-danger);
+  }
+</style>

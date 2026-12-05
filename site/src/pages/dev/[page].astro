@@ -1,0 +1,155 @@
+---
+// Component gallery: every component in every state, plus colour and type swatches.
+// Dev only: getStaticPaths returns nothing in production builds, so /dev/gallery/ never ships.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import GarmentCard from '../../components/GarmentCard.astro';
+import GarmentViewer from '../../components/GarmentViewer.astro';
+import PriceCard from '../../components/PriceCard.astro';
+import VariantSwatch from '../../components/VariantSwatch.astro';
+import tokens from '../../design/tokens.json';
+import { getGarments } from '../../lib/garments';
+import { services } from '../../lib/site';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { page: 'gallery' } }] : [];
+}
+
+const garments = await getGarments();
+const sample = garments[0];
+type Token = { $value: unknown; $description?: string };
+/** Flattens a token group into [dotted.path, token] pairs. */
+const flatten = (node: Record<string, unknown>, path: string[] = []): [string, Token][] =>
+  Object.entries(node).flatMap(([key, child]) => {
+    if (key.startsWith('$') || !child || typeof child !== 'object') return [];
+    return '$value' in child ? [[[...path, key].join('.'), child as Token]] : flatten(child as Record<string, unknown>, [...path, key]);
+  });
+const cssVar = (path: string) => `var(--ts-${path.replaceAll('.', '-')})`;
+const colours = flatten(tokens.color, ['color']);
+const sizes = flatten(tokens['font-size'], ['font-size']);
+---
+
+<BaseLayout title="Component gallery">
+  <div class="container section gallery">
+    <h1>Component gallery</h1>
+    <p class="muted">Dev only. Tokens from <code>src/design/tokens.json</code>: Gallery brand, named as in @jchalmers811/tokens.</p>
+
+    <section aria-labelledby="g-colour">
+      <h2 id="g-colour">Colour</h2>
+      <ul class="swatches">
+        {
+          colours.map(([name, t]) => (
+            <li>
+              <span class="swatch" style={`background: ${cssVar(name)}`} />
+              <strong>{name}</strong>
+              <code>{String(t.$value)}</code>
+              {t.$description && <span class="muted">{t.$description}</span>}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="g-type">
+      <h2 id="g-type">Type</h2>
+      {
+        sizes.map(([name, t]) => (
+          <p style={`font-size: ${cssVar(name)}; margin-bottom: var(--ts-space-2)`}>
+            <code>{name}</code> {String(t.$value)}: Linen midi skirt in oat
+          </p>
+        ))
+      }
+      <p style="font-size: var(--ts-font-size-xl); font-weight: var(--ts-font-weight-medium); letter-spacing: var(--ts-letter-spacing-heading)">Heading style: Fewer samples, less waste</p>
+    </section>
+
+    <section aria-labelledby="g-button">
+      <h2 id="g-button">Button</h2>
+      <div class="row">
+        <Button>Primary</Button>
+        <Button variant="secondary">Secondary</Button>
+        <Button href="#">Primary link</Button>
+        <Button disabled>Disabled</Button>
+      </div>
+    </section>
+
+    <section aria-labelledby="g-swatch">
+      <h2 id="g-swatch">VariantSwatch</h2>
+      <fieldset class="row plain">
+        <legend class="visually-hidden">Swatch states</legend>
+        <VariantSwatch group="gallery-swatch" name="a" label="Selected" swatch="#CDBFA6" checked />
+        <VariantSwatch group="gallery-swatch" name="b" label="Unselected" swatch="#8E9C80" />
+        <VariantSwatch group="gallery-swatch" name="c" label="Dark" swatch="#23304A" />
+      </fieldset>
+    </section>
+
+    <section aria-labelledby="g-price">
+      <h2 id="g-price">PriceCard</h2>
+      <div class="grid">
+        <PriceCard service={services[0]} />
+        <PriceCard service={services[1]} />
+        <PriceCard service={services[0]} compact />
+      </div>
+    </section>
+
+    {
+      sample && (
+        <section aria-labelledby="g-garment">
+          <h2 id="g-garment">GarmentCard and GarmentViewer</h2>
+          <div class="grid">
+            <GarmentCard
+              slug={sample.id}
+              title={sample.data.title}
+              summary={sample.data.summary}
+              model={sample.data.model}
+              fibre={sample.data.fabric.fibre}
+              variants={sample.data.variants}
+              sample={sample.data.sample}
+            />
+            <GarmentViewer id="gallery" title={sample.data.title} model={sample.data.model} variants={sample.data.variants} />
+            <GarmentViewer id="gallery-missing" title="Missing model (error state)" model="/models/missing.glb" variants={sample.data.variants} />
+          </div>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .gallery section {
+    padding-block: var(--ts-space-8);
+    border-top: 1px solid var(--ts-color-border-default);
+  }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: var(--ts-space-4);
+    list-style: none;
+    padding: 0;
+  }
+  .swatches li {
+    display: grid;
+    gap: var(--ts-space-1);
+    font-size: var(--ts-font-size-sm);
+  }
+  .swatch {
+    height: 56px;
+    border-radius: var(--ts-brand-radius);
+    border: 1px solid var(--ts-color-border-default);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ts-space-3);
+    align-items: center;
+  }
+  .plain {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--ts-space-6);
+  }
+</style>

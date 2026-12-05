@@ -1,0 +1,108 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import GarmentViewer from '../../components/GarmentViewer.astro';
+import { flags } from '../../lib/flags';
+import { getGarments } from '../../lib/garments';
+
+export async function getStaticPaths() {
+  if (!flags.sampleRoom) return [];
+  const garments = await getGarments();
+  return garments.map((garment) => ({ params: { slug: garment.id }, props: { garment } }));
+}
+
+const { garment } = Astro.props;
+const { data } = garment;
+const { Content } = await render(garment);
+---
+
+<BaseLayout title={data.title} description={data.summary}>
+  <div class="container section layout">
+    <div class="viewer">
+      <GarmentViewer id={garment.id} title={data.title} model={data.model} variants={data.variants} />
+    </div>
+    <div class="details">
+      <p class="eyebrow"><a href="/samples/">Sample room</a></p>
+      <h1>{data.title}</h1>
+      {data.sample && <p class="badge">Sample asset</p>}
+      <p class="summary">{data.summary}</p>
+
+      <dl class="facts">
+        <div><dt>Fabric</dt><dd>{data.fabric.fibre}</dd></div>
+        {data.fabric.weightGsm && <div><dt>Weight</dt><dd>{data.fabric.weightGsm} gsm</dd></div>}
+        {data.fabric.mill && <div><dt>Mill</dt><dd>{data.fabric.mill}</dd></div>}
+        <div><dt>Colourways</dt><dd>{data.variants.map((v) => v.label).join(', ')}</dd></div>
+      </dl>
+
+      <div class="story">
+        <Content />
+      </div>
+
+      {data.credit && <p class="credit">{data.credit}</p>}
+
+      <div class="cta">
+        <p>Want your own styles as 3D samples?</p>
+        <Button href="/contact/">Start a project</Button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .layout {
+    display: grid;
+    gap: var(--ts-space-8);
+  }
+  @media (min-width: 52rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    .viewer {
+      position: sticky;
+      top: var(--ts-space-4);
+    }
+  }
+  .badge {
+    display: inline-block;
+    padding: var(--ts-space-1) var(--ts-space-3);
+    border-radius: var(--ts-brand-radius);
+    border: 1px solid var(--ts-color-border-default);
+    font-size: var(--ts-font-size-xs);
+    color: var(--ts-color-fg-muted);
+  }
+  .summary {
+    font-size: var(--ts-font-size-lg);
+  }
+  .facts {
+    display: grid;
+    gap: var(--ts-space-2);
+    margin: var(--ts-space-6) 0;
+    padding: var(--ts-space-4) 0;
+    border-block: 1px solid var(--ts-color-border-default);
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: var(--ts-space-3);
+  }
+  dt {
+    color: var(--ts-color-fg-muted);
+    font-size: var(--ts-font-size-sm);
+  }
+  dd {
+    margin: 0;
+  }
+  .credit {
+    font-size: var(--ts-font-size-xs);
+    color: var(--ts-color-fg-muted);
+  }
+  .cta {
+    margin-top: var(--ts-space-8);
+    padding: var(--ts-space-6);
+    background: var(--ts-color-bg-default);
+    border: 1px solid var(--ts-color-border-default);
+    border-radius: var(--ts-brand-radius);
+  }
+</style>

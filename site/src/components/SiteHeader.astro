@@ -1,0 +1,85 @@
+---
+import { flags } from '../lib/flags';
+import { nav, site } from '../lib/site';
+
+const current = Astro.url.pathname;
+const links = nav.filter((l) => !l.flag || flags[l.flag]);
+const isCurrent = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" href="/">
+      <span class="name">{site.name}</span>
+      <span class="role">{site.role}</span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--ts-color-border-default);
+    background: var(--ts-color-bg-default);
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ts-space-3) var(--ts-space-8);
+    padding-block: var(--ts-space-4);
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: var(--ts-color-fg-default);
+  }
+  .name {
+    font-size: var(--ts-font-size-lg);
+    font-weight: var(--ts-font-weight-semibold);
+    letter-spacing: var(--ts-letter-spacing-heading);
+  }
+  .role {
+    font-size: var(--ts-font-size-xs);
+    color: var(--ts-color-fg-muted);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ts-space-1) var(--ts-space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ts-size-touch-target);
+    padding-inline: var(--ts-space-3);
+    border-radius: var(--ts-brand-radius-button);
+    color: var(--ts-color-fg-default);
+    text-decoration: none;
+    font-size: var(--ts-font-size-sm);
+  }
+  nav a:hover {
+    background: var(--ts-brand-primary-subtle-hover);
+  }
+  nav a[aria-current='page'] {
+    background: var(--ts-color-fg-default);
+    color: var(--ts-color-bg-default);
+  }
+</style>

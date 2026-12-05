@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import PriceCard from '../components/PriceCard.astro';
+import { services, terms } from '../lib/site';
+
+const steps = [
+  { title: 'Intro call', body: 'A free 20-minute call about your styles, timeline and factory.' },
+  { title: 'Quote and deposit', body: 'A fixed quote per style. Work starts on a 50% deposit.' },
+  { title: 'Development', body: 'Tech pack and 3D sample, with one round of revisions included.' },
+  { title: 'Hand-over', body: 'Files delivered on final payment, ready to send to your manufacturer.' },
+];
+---
+
+<BaseLayout title="Services and pricing" description="Fixed-price tech packs, 3D samples and product development for small sustainable labels.">
+  <section class="container section">
+    <p class="eyebrow">Services and pricing</p>
+    <h1>Fixed prices, per style</h1>
+    <p class="prose muted">All prices are in NZD. Clients can be anywhere; work is done remotely.</p>
+
+    <ul class="cards">
+      {services.map((s) => <li><PriceCard service={s} /></li>)}
+    </ul>
+  </section>
+
+  <section class="container section">
+    <h2>How it works</h2>
+    <ol class="steps">
+      {
+        steps.map((s) => (
+          <li>
+            <h3>{s.title}</h3>
+            <p>{s.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="container section">
+    <h2>Terms</h2>
+    <ul class="terms prose">
+      {terms.map((t) => <li>{t}</li>)}
+    </ul>
+    <Button href="/contact/">Ask about your styles</Button>
+  </section>
+</BaseLayout>
+
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--ts-space-6);
+    list-style: none;
+    padding: 0;
+    margin: var(--ts-space-8) 0 0;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: var(--ts-space-6);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .steps li {
+    counter-increment: step;
+    padding-top: var(--ts-space-4);
+    border-top: 2px solid var(--ts-color-fg-default);
+  }
+  .steps h3::before {
+    content: counter(step) '. ';
+    color: var(--ts-color-fg-muted);
+  }
+  .steps p {
+    font-size: var(--ts-font-size-sm);
+    color: var(--ts-color-fg-muted);
+  }
+  .terms {
+    padding-left: var(--ts-space-6);
+    margin-bottom: var(--ts-space-6);
+  }
+</style>

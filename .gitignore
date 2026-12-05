@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.env
+.dev.vars
+test-results/
+playwright-report/
+site/src/design/tokens.css
+
+# Generated placeholder exports (npm run samples recreates them). Real CLO exports: decide on Git LFS first.
+pipeline/input/

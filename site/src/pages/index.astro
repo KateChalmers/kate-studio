@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import GarmentViewer from '../components/GarmentViewer.astro';
+import PriceCard from '../components/PriceCard.astro';
+import { flags } from '../lib/flags';
+import { getGarments } from '../lib/garments';
+import { services, site } from '../lib/site';
+
+const featured = flags.sampleRoom ? (await getGarments())[0] : undefined;
+const offers = services.filter((s) => s.id !== 'development');
+---
+
+<BaseLayout>
+  <section class="container section hero">
+    <div class="intro">
+      <p class="eyebrow">{site.role}</p>
+      <h1>{site.tagline}</h1>
+      <p class="lead">
+        Tech packs and 3D digital samples for small labels working with linen, hemp, Tencel and other natural fibres.
+        See a style in every colourway before a single sample is sewn.
+      </p>
+      <div class="actions">
+        <Button href="/contact/">Start a project</Button>
+        {flags.sampleRoom ? <Button variant="secondary" href="/samples/">Open the sample room</Button> : <Button variant="secondary" href="/services/">See services</Button>}
+      </div>
+    </div>
+    {
+      featured && (
+        <div class="feature">
+          <GarmentViewer
+            id={`home-${featured.id}`}
+            title={featured.data.title}
+            model={featured.data.model}
+            variants={featured.data.variants}
+            size="hero"
+          />
+          {featured.data.sample && <p class="caption">Sample asset. Drag to rotate, tap a colour to switch.</p>}
+        </div>
+      )
+    }
+  </section>
+
+  <section class="container section">
+    <h2>What Kate does</h2>
+    <ul class="offers">
+      {offers.map((s) => <li><PriceCard service={s} compact /></li>)}
+    </ul>
+    <p><a href="/services/">All services and terms</a></p>
+  </section>
+
+  <section class="container section why">
+    <div class="prose">
+      <h2>Fewer samples, less waste</h2>
+      <p>
+        A typical style goes through two or three physical sample rounds. Each one costs fabric, freight and weeks.
+        A 3D sample settles fit, proportion and colour first, so the first physical sample is closer to right.
+      </p>
+      <p>
+        For pre-order and made-to-order labels, a 3D sample also gives you realistic images to sell from before stock
+        exists.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    display: grid;
+    gap: var(--ts-space-8);
+    align-items: center;
+  }
+  @media (min-width: 52rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  .lead {
+    font-size: var(--ts-font-size-lg);
+    color: var(--ts-color-fg-muted);
+    max-width: var(--ts-size-prose-width);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ts-space-3);
+    margin-top: var(--ts-space-6);
+  }
+  .caption {
+    font-size: var(--ts-font-size-xs);
+    color: var(--ts-color-fg-muted);
+    margin-top: var(--ts-space-2);
+  }
+  .offers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--ts-space-6);
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--ts-space-6);
+  }
+  .why {
+    border-top: 1px solid var(--ts-color-border-default);
+  }
+</style>
