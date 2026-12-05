@@ -5,6 +5,7 @@ import Button from '../../components/Button.astro';
 import GarmentViewer from '../../components/GarmentViewer.astro';
 import { flags } from '../../lib/flags';
 import { getGarments } from '../../lib/garments';
+import { withBase } from '../../lib/paths';
 
 export async function getStaticPaths() {
   if (!flags.sampleRoom) return [];
@@ -23,7 +24,7 @@ const { Content } = await render(garment);
       <GarmentViewer id={garment.id} title={data.title} model={data.model} variants={data.variants} />
     </div>
     <div class="details">
-      <p class="eyebrow"><a href="/samples/">Sample room</a></p>
+      <p class="eyebrow"><a href={withBase('/samples/')}>Sample room</a></p>
       <h1>{data.title}</h1>
       {data.sample && <p class="badge">Sample asset</p>}
       <p class="summary">{data.summary}</p>

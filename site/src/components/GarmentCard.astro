@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../lib/paths';
+
 interface Props {
   slug: string;
   title: string;
@@ -15,7 +17,7 @@ const { slug, title, summary, model, fibre, variants, sample = false } = Astro.p
 <article class="garment-card">
   <div class="preview">
     <model-viewer
-      src={model}
+      src={withBase(model)}
       alt=""
       aria-hidden="true"
       tabindex="-1"
@@ -33,7 +35,7 @@ const { slug, title, summary, model, fibre, variants, sample = false } = Astro.p
     {sample && <span class="badge">Sample asset</span>}
   </div>
   <div class="body">
-    <h3><a href={`/samples/${slug}/`}>{title}</a></h3>
+    <h3><a href={withBase(`/samples/${slug}/`)}>{title}</a></h3>
     <p class="fibre">{fibre}</p>
     <p class="summary">{summary}</p>
     <ul class="dots" aria-label={`${variants.length} colourways: ${variants.map((v) => v.label).join(', ')}`}>

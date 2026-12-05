@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
+import { flags } from '../lib/flags';
+import { withBase } from '../lib/paths';
 import { site } from '../lib/site';
 ---
 
@@ -16,7 +18,17 @@ import { site } from '../lib/site';
       <p class="muted">Prefer email? <a href={`mailto:${site.email}`}>{site.email}</a></p>
     </div>
 
-    <form class="form" method="post" action="/api/contact" novalidate data-contact-form>
+    {
+      !flags.contactForm && (
+        <div class="form email-only">
+          <h2>Email Kate</h2>
+          <p>Send a few lines about your styles and timeline, and you'll get a reply within two working days.</p>
+          <Button href={`mailto:${site.email}?subject=${encodeURIComponent('New project enquiry')}`}>Email {site.email}</Button>
+        </div>
+      )
+    }
+    {flags.contactForm && (
+    <form class="form" method="post" action={withBase('/api/contact')} novalidate data-contact-form>
       <div class="field">
         <label for="name">Your name</label>
         <input id="name" name="name" autocomplete="name" required maxlength="120" />
@@ -55,6 +67,7 @@ import { site } from '../lib/site';
       <Button type="submit" data-submit>Send enquiry</Button>
       <p class="status" role="status" aria-live="polite" data-status></p>
     </form>
+    )}
   </section>
 </BaseLayout>
 
@@ -127,6 +140,9 @@ import { site } from '../lib/site';
     background: var(--ts-color-bg-default);
     border: 1px solid var(--ts-color-border-default);
     border-radius: var(--ts-brand-radius);
+  }
+  .email-only h2 {
+    font-size: var(--ts-font-size-lg);
   }
   .field {
     display: grid;

@@ -5,6 +5,7 @@ import GarmentViewer from '../components/GarmentViewer.astro';
 import PriceCard from '../components/PriceCard.astro';
 import { flags } from '../lib/flags';
 import { getGarments } from '../lib/garments';
+import { withBase } from '../lib/paths';
 import { services, site } from '../lib/site';
 
 const featured = flags.sampleRoom ? (await getGarments())[0] : undefined;
@@ -46,7 +47,7 @@ const offers = services.filter((s) => s.id !== 'development');
     <ul class="offers">
       {offers.map((s) => <li><PriceCard service={s} compact /></li>)}
     </ul>
-    <p><a href="/services/">All services and terms</a></p>
+    <p><a href={withBase('/services/')}>All services and terms</a></p>
   </section>
 
   <section class="container section why">

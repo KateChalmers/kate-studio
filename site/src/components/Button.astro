@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
+import { withBase } from '../lib/paths';
 
 type Props = {
   variant?: 'primary' | 'secondary';
@@ -12,7 +13,7 @@ const classes = ['button', `button--${variant}`, className].filter(Boolean).join
 
 {
   href ? (
-    <a class={classes} href={href}>
+    <a class={classes} href={withBase(href)}>
       <slot />
     </a>
   ) : (

@@ -3,7 +3,18 @@
 The site is static (Astro) plus one Pages Function (`site/functions/api/contact.ts`). Accounts belong to Kate; her
 sibling is added as a collaborator.
 
-## One-time setup (M5)
+## Live preview on GitHub Pages
+
+https://katechalmers.github.io/kate-studio/ is rebuilt by `.github/workflows/pages.yml` on every push to `main`
+(unit tests first). It is static only, so the build turns the contact form into an email link
+(`PUBLIC_CONTACT_FORM=false`), and `public/_headers` is ignored. Pages stay `noindex`.
+
+One-time: Kate (repo admin) sets *Settings > Pages > Build and deployment > Source* to **GitHub Actions**.
+
+Links and assets go through `withBase()` (`site/src/lib/paths.ts`), because Pages serves the site under
+`/kate-studio/`. Builds without `BASE_PATH` (local, Cloudflare) serve from the root.
+
+## Cloudflare: one-time setup
 
 1. **Cloudflare account** (Kate's), then add her sibling under *Manage account > Members*.
 2. **Workers & Pages > Create > Pages > Connect to Git**, pick this repo.

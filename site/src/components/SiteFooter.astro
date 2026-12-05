@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../lib/paths';
 import { site } from '../lib/site';
 const year = new Date().getFullYear();
 ---
@@ -6,7 +7,7 @@ const year = new Date().getFullYear();
 <footer class="site-footer">
   <div class="container row">
     <p>&copy; {year} {site.name}. {site.role}.</p>
-    <p><a href="/contact/">Start a project</a></p>
+    <p><a href={withBase('/contact/')}>Start a project</a></p>
   </div>
 </footer>
 
